@@ -10,7 +10,7 @@ const FullPizza: React.FC = () => {
 		imageUrl: string;
 		title: string;
 		price: number;
-	}>({ imageUrl: '', title: '', price: 0  });
+	}>({ imageUrl: '', title: '', price: 0 });
 	React.useEffect(() => {
 		async function fetchPizza() {
 			try {

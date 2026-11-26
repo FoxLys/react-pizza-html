@@ -1,15 +1,31 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { RootState } from '../store';
 
-export const initialState = {
+export type CartItem = {
+	id: string;
+	title: string;
+	type: string;
+	size: number;
+	price: number;
+	imageUrl: string;
+	count: number;
+};
+
+interface CartSliceState {
+	totalPrice: number;
+	items: CartItem[];
+}
+
+export const initialState: CartSliceState = {
 	totalPrice: 0,
 	items: [],
 };
 
-const calcTotalPrice = items =>
-	items.reduce((sum, obj) => obj.price * obj.count + sum, 0);
+const calcTotalPrice = (items: CartItem[]): number =>
+	items.reduce<number>((sum, obj) => obj.price * obj.count + sum, 0);
 
-const removeById = (state, id) => {
-	state.items = state.items.filter(obj => obj.id !== id);
+const removeById = (state: CartSliceState, id: string): void => {
+	state.items = state.items.filter((obj: CartItem) => obj.id !== id);
 	state.totalPrice = calcTotalPrice(state.items);
 };
 
@@ -17,7 +33,7 @@ const cartSlice = createSlice({
 	name: 'cart',
 	initialState,
 	reducers: {
-		addItem(state, action) {
+		addItem(state, action: PayloadAction<CartItem>) {
 			const findItem = state.items.find(obj => obj.id === action.payload.id);
 
 			if (findItem) {
@@ -49,8 +65,8 @@ const cartSlice = createSlice({
 	},
 });
 
-export const selectCart = state => state.cart;
-export const selectCartItemsById = id => state =>
+export const selectCart = (state: RootState) => state.cart;
+export const selectCartItemsById = (id: string) => (state: RootState) =>
 	state.cart.items.find(obj => obj.id === id);
 
 export const { addItem, minusItem, removeItems, clearItems } =

@@ -1,8 +1,13 @@
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { selectSort, setSort } from '../redux/slices/filterSlice.js';
+import { selectSort, setSort } from '../redux/slices/filterSlice';
 
-export const sortList = [
+type SortItem = {
+	name: string;
+	sortProperty: 'rating' | 'price' | 'title';
+	order: 'asc' | 'desc';
+};
+export const sortList: SortItem[] = [
 	{
 		name: 'популярности (DESC)',
 		sortProperty: 'rating',
@@ -34,11 +39,11 @@ export const sortList = [
 		order: 'asc',
 	},
 ];
-function Sort() {
+
+const Sort: React.FC = () => {
 	const dispatch = useDispatch();
 	const sort = useSelector(selectSort);
-	const sortRef = React.useRef();
-
+	const sortRef = React.useRef<HTMLDivElement>(null);
 
 	const [open, setOpen] = React.useState(false);
 
@@ -47,8 +52,8 @@ function Sort() {
 	);
 
 	React.useEffect(() => {
-		const handleClickOutside = event => {
-			if (!event.composedPath().includes(sortRef.current)) {
+		const handleClickOutside = (event: MouseEvent) => {
+			if (sortRef.current && !event.composedPath().includes(sortRef.current)) {
 				setOpen(false);
 			}
 		};
@@ -75,7 +80,9 @@ function Sort() {
 					/>
 				</svg>
 				<b onClick={() => setOpen(!open)}>Сортировка&nbsp;по:</b>
-				<span onClick={() => setOpen(!open)}>{currentSort.name}</span>
+				<span onClick={() => setOpen(!open)}>
+					{currentSort?.name ?? sortList[0].name}
+				</span>
 			</div>
 			{open && (
 				<div className='sort__popup'>
@@ -99,6 +106,6 @@ function Sort() {
 			)}
 		</div>
 	);
-}
+};
 
 export default Sort;

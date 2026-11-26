@@ -1,9 +1,9 @@
 import React from 'react';
 import { Outlet } from 'react-router';
 
-import Header from '../../src/components/Header';
+import Header from '../components/Header';
 
-const MainLayout = () => {
+const MainLayout: React.FC = () => {
 	return (
 		<div className='wrapper'>
 			<Header />

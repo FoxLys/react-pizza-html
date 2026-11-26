@@ -12,8 +12,11 @@ const root = ReactDOM.createRoot(
 );
 root.render(
 	<BrowserRouter>
+		{/* Знає URL */}
 		<Provider store={store}>
+			{/* «знаю Redux-стан» */}
 			<App />
+			{/* усередині доступне і те, і інше */}
 		</Provider>
 	</BrowserRouter>,
 );

@@ -1,7 +1,18 @@
 import { useDispatch } from 'react-redux';
 import { addItem, minusItem, removeItems } from '../redux/slices/cartSlice';
+import React from 'react';
 
-export const CartItem = ({
+type CartItemProps = {
+	id: string;
+	title: string;
+	type: string;
+	size: number;
+	price: number;
+	count: number;
+	imageUrl: string;
+};
+
+export const CartItem: React.FC<CartItemProps> = ({
 	id,
 	title,
 	type,
@@ -13,7 +24,8 @@ export const CartItem = ({
 	const dispatch = useDispatch();
 
 	const onClickPlus = () => {
-		dispatch(addItem({ id }));
+		dispatch(addItem({ id, title, type, size, price, count, imageUrl }));
+		// хуй знає що за но перевіремо ПОТІМпппппппп
 	};
 	const onClickMinus = () => {
 		dispatch(minusItem(id));

@@ -1,12 +1,25 @@
 import { createSlice } from '@reduxjs/toolkit';
+import { RootState } from '../store';
 
-export const initialState = {
+export type Sort = {
+	order: 'desc' | 'asc';
+	sortProperty: 'rating' | 'price' | 'title';
+};
+
+interface FilterSliceState {
+	searchValue: string;
+	categoryId: number;
+	currentPage: number;
+	sort: Sort;
+}
+
+export const initialState: FilterSliceState = {
 	searchValue: '',
 	categoryId: 0,
 	currentPage: 1,
 	sort: {
-		sortProperty: 'rating',
 		order: 'desc',
+		sortProperty: 'rating',
 	},
 };
 
@@ -34,16 +47,15 @@ const filterSlice = createSlice({
 	},
 });
 
-export const selectorFilters = state => state.filters;
+export const selectorFilters = (state: RootState) => state.filters;
 
-export const selectSort = state => state.filters.sort;
+export const selectSort = (state: RootState) => state.filters.sort;
 
 export const {
 	setCategoryId,
 	setSort,
 	setCurrentPage,
 	setFilters,
-	setSearchValue } =
-
-	filterSlice.actions;
+	setSearchValue,
+} = filterSlice.actions;
 export default filterSlice.reducer;

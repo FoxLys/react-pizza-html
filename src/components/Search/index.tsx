@@ -1,6 +1,8 @@
-/** @type {React.RefObject<HTMLInputElement>} */
 import style from './Search.module.scss';
-import { setSearchValue } from '../../redux/slices/filterSlice';
+import {
+	selectorFilters,
+	setSearchValue,
+} from '../../redux/slices/filterSlice';
 import debounce from 'lodash.debounce';
 import React from 'react';
 
@@ -9,28 +11,28 @@ import { useDispatch, useSelector } from 'react-redux';
 export const Search = () => {
 	const [value, setValue] = React.useState('');
 	const dispatch = useDispatch();
-	const searchValue = useSelector(state => state.filters.searchValue);
-	const inputRef = React.useRef();
+	const searchValue = useSelector(selectorFilters);
+	const inputRef = React.useRef<HTMLInputElement>(null);
 
-	const onClickClearInput = e => {
+	const onClickClearInput = (e: React.MouseEvent<HTMLButtonElement>) => {
 		e.preventDefault();
 		updateSearchValue.cancel();
 		dispatch(setSearchValue(''));
 		setValue('');
-		inputRef.current.focus();
+		inputRef.current?.focus();
 	};
 
 	const updateSearchValue = React.useMemo(
 		() =>
-			debounce(str => {
+			debounce((str: string) => {
 				dispatch(setSearchValue(str));
 			}, 150),
-		[],
+		[dispatch],
 	);
 
 	React.useEffect(() => () => updateSearchValue.cancel(), [updateSearchValue]);
 
-	const onChangeInput = event => {
+	const onChangeInput = (event: React.ChangeEvent<HTMLInputElement>) => {
 		setValue(event.target.value);
 		updateSearchValue(event.target.value);
 	};

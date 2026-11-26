@@ -1,35 +1,36 @@
-import React from 'react'; // бібліотека (вбудована в react)
-import qs from 'qs'; // бібліотека (заінстальована) відповідає за витагування даних запросу до сервера в формі string
-
-import Categories from '../components/Categories';
-import Pagination from '../components/Pagination';
-import PizzaBlock from '../components/PizzaBlock';
-import Skeleton from '../components/PizzaBlock/Skeleton';
-import Sort from '../components/Sort';
-
+// 1. Бібліотеки
+import React from 'react';
+import qs from 'qs';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+
+// 2. Redux
 import {
 	selectorFilters,
 	setCategoryId,
 	setCurrentPage,
 	setFilters,
-} from '../redux/slices/filterSlice.js';
-import { fetchPizzas, selectorPizzaData } from '../redux/slices/pizzaSlice.js';
-import { sortList } from '../components/Sort';
+} from '../redux/slices/filterSlice';
+import { fetchPizzas, selectorPizzaData } from '../redux/slices/pizzaSlice';
+import type { AppDispatch } from '../redux/store';
 
-export const Home = () => {
+// 3. Компоненти
+import Categories from '../components/Categories';
+import Pagination from '../components/Pagination';
+import PizzaBlock from '../components/PizzaBlock';
+import Skeleton from '../components/PizzaBlock/Skeleton';
+import Sort, { sortList } from '../components/Sort';
+
+
+export const Home: React.FC = () => {
 	const navigate = useNavigate();
-	const dispatch = useDispatch();
+	const dispatch = useDispatch<AppDispatch>();
 	const isSearch = React.useRef(false);
 	const isMounted = React.useRef(false);
 
 	// сортування в URL і в головній сторінці
-	// eslint-disable-next-line no-unused-vars
-	const { categoryId, sort, currentPage, setSearchValue } =
+	const { categoryId, sort, currentPage, searchValue } =
 		useSelector(selectorFilters);
-	const sortOrder = sort.order;
-	const searchValue = useSelector(state => state.filters.searchValue);
 
 	// відповідає за Api
 	const { items, status } = useSelector(selectorPizzaData);
@@ -42,7 +43,6 @@ export const Home = () => {
 			fetchPizzas({
 				currentPage,
 				sort,
-				sortOrder,
 				category,
 				search,
 			}),
@@ -51,11 +51,11 @@ export const Home = () => {
 		window.scroll(0, 0);
 	};
 
-	const onChangeCategory = id => {
-		dispatch(setCategoryId(id));
+	const onChangeCategory = (idx: number) => {
+		dispatch(setCategoryId(idx));
 	};
-	const onChangePage = number => {
-		dispatch(setCurrentPage(number));
+	const onChangePage = (page: number) => {
+		dispatch(setCurrentPage(page));
 	};
 
 	const skeletons = [...new Array(6)].map((_, index) => (
@@ -76,6 +76,7 @@ export const Home = () => {
 		if (isMounted.current) {
 			const queryString = qs.stringify({
 				sortProperty: sort.sortProperty,
+				order: sort.order,
 				categoryId,
 				currentPage,
 			});
@@ -83,7 +84,7 @@ export const Home = () => {
 		}
 		isMounted.current = true;
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [categoryId, sort.sortProperty, currentPage]);
+	}, [categoryId, sort.sortProperty, sort.order, currentPage]);
 
 	//1Якщо був перший рендер перевіряємо параметир і зберігаємо в Redux 2 парсинг url-значень в URL bar приклад "'?sortProperty=rating&categoryId=0&currentPage=1'"ф за допомогою redux
 	React.useEffect(() => {
@@ -91,13 +92,15 @@ export const Home = () => {
 			const params = qs.parse(window.location.search.substring(1));
 
 			const sort = sortList.find(
-				obj => obj.sortProperty === params.sortProperty,
+				obj =>
+					obj.sortProperty === params.sortProperty &&
+					obj.order === params.order,
 			);
 
 			dispatch(
 				setFilters({
 					...params,
-					sort,
+					sort: sort ?? sortList[0],
 				}),
 			);
 
@@ -111,7 +114,7 @@ export const Home = () => {
 		window.scrollTo(0, 0);
 		getPizzas();
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [categoryId, sort.sortProperty, searchValue, currentPage]);
+	}, [categoryId, sort, searchValue, currentPage]);
 
 	return (
 		<div className='container'>
@@ -124,7 +127,7 @@ export const Home = () => {
 			{status === 'error' ? (
 				<div className='content__error-info'>
 					<h2>
-						Произошла Ошибка <icon>😕</icon>
+						Произошла Ошибка <span>😕</span>
 					</h2>
 					<p>К сожалению не удалось получить піци.</p>
 				</div>

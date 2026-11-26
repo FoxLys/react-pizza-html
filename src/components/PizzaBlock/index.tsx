@@ -2,20 +2,40 @@ import React from 'react';
 
 import { useDispatch, useSelector } from 'react-redux';
 
-import { addItem, selectCartItemsById } from '../../redux/slices/cartSlice';
+import {
+	addItem,
+	selectCartItemsById,
+	CartItem,
+} from '../../redux/slices/cartSlice';
 import { Link } from 'react-router';
 
 //тип піци вибрано
 const typeName = ['тонкое', 'традиционное'];
 
-function PizzaBlock({ id, title, price, imageUrl, sizes, types }) {
+type PizzaBlockProps = {
+	id: string;
+	title: string;
+	types: number[];
+	sizes: number[];
+	price: number;
+	count: number;
+	imageUrl: string;
+};
+
+const PizzaBlock: React.FC<PizzaBlockProps> = ({
+	id,
+	title,
+	price,
+	imageUrl,
+	sizes,
+	types,
+}) => {
 	const dispatch = useDispatch();
 
 	//тип піци вибрано
-	const [whatTypeChosen, setWhatTypeChosen] = React.useState(0);
-
+	const [whatTypeChosen, setWhatTypeChosen] = React.useState<number>(0);
 	// розмір піци
-	const [whatSizesChosen, setWhatSizesChosen] = React.useState(0);
+	const [whatSizesChosen, setWhatSizesChosen] = React.useState<number>(0);
 
 	// рахує скільки додано пицц
 	// const [pizzaCount, setPizzaCount] = React.useState(0);
@@ -23,15 +43,15 @@ function PizzaBlock({ id, title, price, imageUrl, sizes, types }) {
 	const addedCount = cartItem ? cartItem.count : 0;
 
 	const onClickAdd = () => {
-		const item = {
+		const item: CartItem = {
 			id,
 			title,
 			price,
 			imageUrl,
 			type: typeName[whatTypeChosen],
 			size: sizes[whatSizesChosen],
+			count: 0,
 		};
-		// setPizzaCount(prev => prev + 1);
 		dispatch(addItem(item));
 	};
 	return (
@@ -91,6 +111,6 @@ function PizzaBlock({ id, title, price, imageUrl, sizes, types }) {
 			</div>
 		</div>
 	);
-}
+};
 
 export default PizzaBlock;
