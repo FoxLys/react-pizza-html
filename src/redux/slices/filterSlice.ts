@@ -10,14 +10,14 @@ interface FilterSliceState {
 	searchValue: string;
 	categoryId: number;
 	currentPage: number;
-	sort: Sort;
+	sortBy: Sort;
 }
 
 export const initialState: FilterSliceState = {
 	searchValue: '',
 	categoryId: 0,
 	currentPage: 1,
-	sort: {
+	sortBy: {
 		order: 'desc',
 		sortProperty: 'rating',
 	},
@@ -34,14 +34,14 @@ const filterSlice = createSlice({
 			state.searchValue = action.payload;
 		},
 		setSort(state, action) {
-			state.sort = action.payload;
+			state.sortBy = action.payload;
 		},
 		setCurrentPage(state, action) {
 			state.currentPage = action.payload;
 		},
 		setFilters(state, action) {
 			state.currentPage = Number(action.payload.currentPage);
-			state.sort = action.payload.sort;
+			state.sortBy = action.payload.sort;
 			state.categoryId = Number(action.payload.categoryId);
 		},
 	},
@@ -49,7 +49,7 @@ const filterSlice = createSlice({
 
 export const selectorFilters = (state: RootState) => state.filters;
 
-export const selectSort = (state: RootState) => state.filters.sort;
+export const selectSort = (state: RootState) => state.filters.sortBy;
 
 export const {
 	setCategoryId,

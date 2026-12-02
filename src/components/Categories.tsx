@@ -1,8 +1,8 @@
 import React from 'react';
 
 type CategoriesProps = {
-	value: number;
-	onChangeCategory: (idx: number) => void;
+	value: number; // номер активної категорії
+	onChangeCategory: (idx: number) => void; // що зробити при кліку
 };
 const categoriesPizza = [
 	'Все',

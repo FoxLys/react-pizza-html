@@ -1,7 +1,7 @@
 // 1. Бібліотеки
 import React from 'react';
 import qs from 'qs';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
 // 2. Redux
@@ -12,7 +12,7 @@ import {
 	setFilters,
 } from '../redux/slices/filterSlice';
 import { fetchPizzas, selectorPizzaData } from '../redux/slices/pizzaSlice';
-import type { AppDispatch } from '../redux/store';
+import { useAppDispatch } from '../redux/store';
 
 // 3. Компоненти
 import Categories from '../components/Categories';
@@ -21,15 +21,14 @@ import PizzaBlock from '../components/PizzaBlock';
 import Skeleton from '../components/PizzaBlock/Skeleton';
 import Sort, { sortList } from '../components/Sort';
 
-
 export const Home: React.FC = () => {
 	const navigate = useNavigate();
-	const dispatch = useDispatch<AppDispatch>();
+	const dispatch = useAppDispatch();
 	const isSearch = React.useRef(false);
 	const isMounted = React.useRef(false);
 
 	// сортування в URL і в головній сторінці
-	const { categoryId, sort, currentPage, searchValue } =
+	const { categoryId, sortBy, currentPage, searchValue } =
 		useSelector(selectorFilters);
 
 	// відповідає за Api
@@ -42,7 +41,7 @@ export const Home: React.FC = () => {
 		dispatch(
 			fetchPizzas({
 				currentPage,
-				sort,
+				sortBy,
 				category,
 				search,
 			}),
@@ -75,8 +74,8 @@ export const Home: React.FC = () => {
 	React.useEffect(() => {
 		if (isMounted.current) {
 			const queryString = qs.stringify({
-				sortProperty: sort.sortProperty,
-				order: sort.order,
+				sortProperty: sortBy.sortProperty,
+				order: sortBy.order,
 				categoryId,
 				currentPage,
 			});
@@ -84,7 +83,7 @@ export const Home: React.FC = () => {
 		}
 		isMounted.current = true;
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [categoryId, sort.sortProperty, sort.order, currentPage]);
+	}, [categoryId, sortBy.sortProperty, sortBy.order, currentPage]);
 
 	//1Якщо був перший рендер перевіряємо параметир і зберігаємо в Redux 2 парсинг url-значень в URL bar приклад "'?sortProperty=rating&categoryId=0&currentPage=1'"ф за допомогою redux
 	React.useEffect(() => {
@@ -114,7 +113,7 @@ export const Home: React.FC = () => {
 		window.scrollTo(0, 0);
 		getPizzas();
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [categoryId, sort, searchValue, currentPage]);
+	}, [categoryId, sortBy, searchValue, currentPage]);
 
 	return (
 		<div className='container'>

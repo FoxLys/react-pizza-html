@@ -24,7 +24,7 @@ const FullPizza: React.FC = () => {
 			}
 		}
 		fetchPizza();
-	}, []);
+	}, [id, navigate]);
 
 	if (!pizza) {
 		return <div className='container'>Loading...</div>;

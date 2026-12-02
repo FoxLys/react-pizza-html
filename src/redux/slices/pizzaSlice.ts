@@ -5,23 +5,10 @@ import type { Sort } from './filterSlice';
 
 interface FetchPizzasParams {
 	currentPage: number;
-	sort: Sort;
+	sortBy: Sort;
 	category: string;
 	search: string;
 }
-
-export const fetchPizzas = createAsyncThunk<Pizza[], FetchPizzasParams>(
-	'pizzas/fetchPizzas Status',
-	async params => {
-		const { currentPage, sort, category, search } = params;
-
-		const { data } = await axios.get(
-			`https://6a819e35400f94b23c6f89a1.mockapi.io/items?page=${currentPage}&limit=4&${category}&sortBy=${sort.sortProperty}&order=${sort.order}&${search}`,
-		);
-
-		return data;
-	},
-);
 
 type Pizza = {
 	id: string;
@@ -33,14 +20,34 @@ type Pizza = {
 	imageUrl: string;
 };
 
+
+export const fetchPizzas = createAsyncThunk<Pizza[], FetchPizzasParams>(
+	'pizzas/fetchPizzas Status',
+	async params => {
+		const { currentPage, sortBy, category, search } = params;
+
+		const { data } = await axios.get(
+			`https://6a819e35400f94b23c6f89a1.mockapi.io/items?page=${currentPage}&limit=4&${category}&sortBy=${sortBy.sortProperty}&order=${sortBy.order}&${search}`,
+		);
+
+		return data;
+	},
+);
+
+export enum Status {
+	LOADING = 'loading',
+	SUCCESS = 'completed',
+	ERROR = 'error',
+}
+
 interface PizzaSliceState {
 	items: Pizza[];
-	status: 'loading' | 'success' | 'error';
+	status: Status;
 }
 
 export const initialState: PizzaSliceState = {
 	items: [],
-	status: 'loading', // loading, success, error
+	status: Status.LOADING,
 };
 
 const pizzaSlice = createSlice({
@@ -54,15 +61,15 @@ const pizzaSlice = createSlice({
 	extraReducers: builder => {
 		builder
 			.addCase(fetchPizzas.pending, state => {
-				state.status = 'loading';
+				state.status = Status.LOADING;
 				state.items = [];
 			})
 			.addCase(fetchPizzas.fulfilled, (state, action) => {
 				state.items = action.payload;
-				state.status = 'success';
+				state.status = Status.SUCCESS;
 			})
 			.addCase(fetchPizzas.rejected, state => {
-				state.status = 'error';
+				state.status = Status.ERROR;
 				state.items = [];
 			});
 	},
